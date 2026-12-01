@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Brock Field Tester</title>
+
+<style>
+
+:root {
+  --bg: #0b1117;
+  --panel: #17212b;
+  --panel2: #202d38;
+  --text: #f4f7f9;
+  --muted: #9fb0bf;
+  --green: #32d583;
+  --red: #f97066;
+  --yellow: #fdb022;
+  --blue: #53b1fd;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+
+  background:
+    linear-gradient(
+      180deg,
+      #0b1117,
+      #111b24
+    );
+
+  color: var(--text);
+
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+.container {
+  max-width: 620px;
+  margin: auto;
+  padding: 20px 16px 40px;
+}
+
+
+/* HEADER */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 18px;
+}
+
+.title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+
+  border-radius: 50%;
+
+  background: #667085;
+
+  box-shadow:
+    0 0 0 4px #66708522;
+}
+
+.dot.connected {
+
+  background: var(--green);
+
+  box-shadow:
+    0 0 0 4px #32d58333;
+}
+
+
+/* READING CARDS */
+
+.card {
+
+  background:
+    linear-gradient(
+      145deg,
+      var(--panel),
+      var(--panel2)
+    );
+
+  border:
+    1px solid #ffffff12;
+
+  border-radius: 18px;
+
+  padding: 20px;
+
+  margin: 13px 0;
+
+  box-shadow:
+    0 10px 24px #00000028;
+}
+
+.label {
+
+  color: var(--muted);
+
+  font-size: .82rem;
+
+  font-weight: 800;
+
+  letter-spacing: .12em;
+}
+
+.value {
+
+  font-size: 3rem;
+
+  font-weight: 800;
+
+  line-height: 1.15;
+
+  margin-top: 8px;
+}
+
+.unit {
+
+  font-size: 1.25rem;
+
+  color: var(--muted);
+
+  margin-left: 5px;
+}
+
+.secondary {
+
+  color: var(--muted);
+
+  margin-top: 8px;
+}
+
+
+/* LOOP BAR */
+
+.bar {
+
+  height: 13px;
+
+  background: #080d12;
+
+  border-radius: 100px;
+
+  overflow: hidden;
+
+  margin-top: 14px;
+}
+
+.fill {
+
+  height: 100%;
+
+  width: 0%;
+
+  background: var(--green);
+
+  transition:
+    width .25s,
+    background .25s;
+}
+
+
+/* BUTTONS */
+
+.buttons {
+
+  display: grid;
+
+  grid-template-columns:
+    1fr 1fr;
+
+  gap: 12px;
+
+  margin: 18px 0;
+}
+
+button {
+
+  border: none;
+
+  border-radius: 14px;
+
+  padding: 17px;
+
+  font-size: 1rem;
+
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+.connect {
+
+  background: var(--blue);
+
+  color: #07131c;
+}
+
+.disconnect {
+
+  background: #344054;
+
+  color: white;
+}
+
+button:disabled {
+
+  opacity: .4;
+
+  cursor: not-allowed;
+}
+
+
+/* TERMINAL */
+
+.log {
+
+  background: #080d12;
+
+  border-radius: 12px;
+
+  padding: 12px;
+
+  min-height: 85px;
+
+  max-height: 170px;
+
+  overflow-y: auto;
+
+  white-space: pre-wrap;
+
+  font-family:
+    Consolas,
+    monospace;
+
+  font-size: 12px;
+
+  color: #cbd5df;
+}
+
+.raw {
+
+  color: var(--muted);
+
+  font-size: .8rem;
+
+  margin-bottom: 10px;
+
+  word-break: break-word;
+}
+
+.instructions {
+
+  color: var(--muted);
+
+  font-size: .85rem;
+
+  line-height: 1.5;
+
+  margin-top: 18px;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+<!-- HEADER -->
+
+<div class="header">
+
+  <div class="title">
+    BROCK FIELD TESTER
+  </div>
+
+  <div class="connection-status">
+
+    <span
+      id="statusDot"
+      class="dot">
+    </span>
+
+    <span id="statusText">
+      Disconnected
+    </span>
+
+  </div>
+
+</div>
+
+
+
+<!-- BUS -->
+
+<div class="card">
+
+  <div class="label">
+    BUS VOLTAGE
+  </div>
+
+  <div class="value">
+
+    <span id="busVoltage">
+      --.--
+    </span>
+
+    <span class="unit">
+      V
+    </span>
+
+  </div>
+
+</div>
+
+
+
+<!-- PVG -->
+
+<div class="card">
+
+  <div class="label">
+    PVG SIGNAL
+  </div>
+
+  <div class="value">
+
+    <span id="pvgVoltage">
+      --.--
+    </span>
+
+    <span class="unit">
+      V
+    </span>
+
+  </div>
+
+</div>
+
+
+
+<!-- CURRENT LOOP -->
+
+<div class="card">
+
+  <div class="label">
+    4-20 mA LOOP
+  </div>
+
+  <div class="value">
+
+    <span id="loopCurrent">
+      --.--
+    </span>
+
+    <span class="unit">
+      mA
+    </span>
+
+  </div>
+
+
+  <div class="secondary">
+
+    <span id="loopPercent">
+      --.-
+    </span>
+
+    % of span
+
+  </div>
+
+
+  <div class="bar">
+
+    <div
+      id="loopBar"
+      class="fill">
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- BUTTONS -->
+
+<div class="buttons">
+
+  <button
+    id="connectButton"
+    class="connect">
+
+    CONNECT
+
+  </button>
+
+
+  <button
+    id="disconnectButton"
+    class="disconnect"
+    disabled>
+
+    DISCONNECT
+
+  </button>
+
+</div>
+
+
+
+<!-- LIVE DATA -->
+
+<div class="card">
+
+  <div class="label">
+    LIVE BLE DATA
+  </div>
+
+  <div
+    id="rawData"
+    class="raw">
+
+    Waiting for tester...
+
+  </div>
+
+  <div
+    id="log"
+    class="log">
+  </div>
+
+</div>
+
+
+
+<div class="instructions">
+
+Power on the Pico 2 W and wait for its onboard LED to blink.
+
+<br><br>
+
+Tap <strong>CONNECT</strong>, then select
+<strong>BROCK-FIELD-TESTER</strong>
+from Chrome's Bluetooth window.
+
+<br><br>
+
+You do not need to pair the tester through Android's normal Bluetooth settings.
+
+</div>
+
+
+</div>
+
+
+<script>
+
+"use strict";
+
+
+/*
+============================================================
+PICO BLE UART UUIDs
+
+The Pico firmware uses BLEServiceUART.
+
+This is the Nordic UART style service.
+============================================================
+*/
+
+const UART_SERVICE =
+"6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+
+const UART_RX =
+"6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+
+const UART_TX =
+"6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+
+let bluetoothDevice = null;
+
+let gattServer = null;
+
+let txCharacteristic = null;
+
+let rxCharacteristic = null;
+
+let receiveBuffer = "";
+
+
+
+/*
+============================================================
+PAGE ELEMENTS
+============================================================
+*/
+
+const connectButton =
+document.getElementById(
+  "connectButton"
+);
+
+const disconnectButton =
+document.getElementById(
+  "disconnectButton"
+);
+
+const statusDot =
+document.getElementById(
+  "statusDot"
+);
+
+const statusText =
+document.getElementById(
+  "statusText"
+);
+
+const busDisplay =
+document.getElementById(
+  "busVoltage"
+);
+
+const pvgDisplay =
+document.getElementById(
+  "pvgVoltage"
+);
+
+const currentDisplay =
+document.getElementById(
+  "loopCurrent"
+);
+
+const percentDisplay =
+document.getElementById(
+  "loopPercent"
+);
+
+const loopBar =
+document.getElementById(
+  "loopBar"
+);
+
+const rawData =
+document.getElementById(
+  "rawData"
+);
+
+const logDisplay =
+document.getElementById(
+  "log"
+);
+
+
+
+/*
+============================================================
+LOG
+============================================================
+*/
+
+function log(message) {
+
+  const time =
+    new Date()
+    .toLocaleTimeString();
+
+  logDisplay.textContent +=
+    "[" +
+    time +
+    "] " +
+    message +
+    "\n";
+
+  logDisplay.scrollTop =
+    logDisplay.scrollHeight;
+}
+
+
+
+/*
+============================================================
+CONNECTION DISPLAY
+============================================================
+*/
+
+function setConnected(
+  connected
+) {
+
+  if (connected) {
+
+    statusDot
+      .classList
+      .add(
+        "connected"
+      );
+
+    statusText.textContent =
+      "Connected";
+
+    connectButton.disabled =
+      true;
+
+    disconnectButton.disabled =
+      false;
+
+  }
+
+  else {
+
+    statusDot
+      .classList
+      .remove(
+        "connected"
+      );
+
+    statusText.textContent =
+      "Disconnected";
+
+    connectButton.disabled =
+      false;
+
+    disconnectButton.disabled =
+      true;
+  }
+}
+
+
+
+/*
+============================================================
+UPDATE READINGS
+============================================================
+*/
+
+function updateReadings(
+  bus,
+  pvg,
+  ma
+) {
+
+  const busValue =
+    Number(bus);
+
+  const pvgValue =
+    Number(pvg);
+
+  const current =
+    Number(ma);
+
+
+  busDisplay.textContent =
+    busValue.toFixed(2);
+
+
+  pvgDisplay.textContent =
+    pvgValue.toFixed(2);
+
+
+  currentDisplay.textContent =
+    current.toFixed(2);
+
+
+
+  /*
+  4 mA = 0%
+  20 mA = 100%
+  */
+
+  let percent =
+    ((current - 4.0) / 16.0)
+    * 100.0;
+
+
+  percent =
+    Math.max(
+      0,
+      Math.min(
+        100,
+        percent
+      )
+    );
+
+
+  percentDisplay.textContent =
+    percent.toFixed(1);
+
+
+  loopBar.style.width =
+    percent + "%";
+
+
+  /*
+  Current diagnostic color
+  */
+
+  if (
+    current < 3.6 ||
+    current > 20.5
+  ) {
+
+    loopBar.style.background =
+      "var(--red)";
+
+  }
+
+  else if (
+    current < 4.0 ||
+    current > 20.0
+  ) {
+
+    loopBar.style.background =
+      "var(--yellow)";
+
+  }
+
+  else {
+
+    loopBar.style.background =
+      "var(--green)";
+  }
+}
+
+
+
+/*
+============================================================
+PARSE PICO DATA
+
+Pico sends:
+
+BUS: 24.18 V | PVG: 5.02 V | LOOP: 12.04 mA
+
+============================================================
+*/
+
+function parseLine(
+  line
+) {
+
+  line =
+    line.trim();
+
+
+  if (!line) {
+
+    return;
+  }
+
+
+  rawData.textContent =
+    line;
+
+
+  const pattern =
+    /BUS:\s*(-?\d+(?:\.\d+)?)\s*V\s*\|\s*PVG:\s*(-?\d+(?:\.\d+)?)\s*V\s*\|\s*LOOP:\s*(-?\d+(?:\.\d+)?)\s*mA/i;
+
+
+  const match =
+    line.match(
+      pattern
+    );
+
+
+  if (match) {
+
+    updateReadings(
+
+      match[1],
+
+      match[2],
+
+      match[3]
+
+    );
+
+  }
+
+  else {
+
+    log(
+      "Unparsed data: " +
+      line
+    );
+  }
+}
+
+
+
+/*
+============================================================
+BLE DATA RECEIVED
+============================================================
+*/
+
+function handleBLEData(
+  event
+) {
+
+  const decoder =
+    new TextDecoder();
+
+
+  const text =
+    decoder.decode(
+      event.target.value
+    );
+
+
+  receiveBuffer +=
+    text;
+
+
+  /*
+  BLE may split a line
+  between packets.
+
+  Save incomplete portion
+  and process complete lines.
+  */
+
+  const lines =
+    receiveBuffer.split(
+      /\r?\n/
+    );
+
+
+  receiveBuffer =
+    lines.pop();
+
+
+  for (
+    const line of lines
+  ) {
+
+    parseLine(
+      line
+    );
+  }
+}
+
+
+
+/*
+============================================================
+CONNECT
+============================================================
+*/
+
+async function connectTester() {
+
+  try {
+
+
+    if (
+      !navigator.bluetooth
+    ) {
+
+      throw new Error(
+        "Web Bluetooth is not available. Use Android Chrome with the HTTPS GitHub Pages site."
+      );
+    }
+
+
+    log(
+      "Opening Bluetooth device picker..."
+    );
+
+
+    /*
+    Filter by Pico BLE name.
+
+    namePrefix is intentionally used
+    so shortened display names are
+    still selectable.
+    */
+
+    bluetoothDevice =
+      await navigator.bluetooth
+      .requestDevice({
+
+        filters: [
+
+          {
+            namePrefix:
+              "BROCK-FI"
+          }
+
+        ],
+
+        optionalServices: [
+
+          UART_SERVICE
+
+        ]
+
+      });
+
+
+
+    log(
+      "Selected: " +
+      (
+        bluetoothDevice.name ||
+        "BLE device"
+      )
+    );
+
+
+    bluetoothDevice
+      .addEventListener(
+
+        "gattserverdisconnected",
+
+        handleDisconnect
+
+      );
+
+
+
+    log(
+      "Connecting..."
+    );
+
+
+    gattServer =
+      await bluetoothDevice
+      .gatt
+      .connect();
+
+
+
+    log(
+      "Finding UART service..."
+    );
+
+
+    const uartService =
+      await gattServer
+      .getPrimaryService(
+        UART_SERVICE
+      );
+
+
+
+    /*
+    Pico -> Phone
+    */
+
+    txCharacteristic =
+      await uartService
+      .getCharacteristic(
+        UART_TX
+      );
+
+
+    /*
+    Phone -> Pico
+    */
+
+    rxCharacteristic =
+      await uartService
+      .getCharacteristic(
+        UART_RX
+      );
+
+
+
+    log(
+      "Starting live notifications..."
+    );
+
+
+    await txCharacteristic
+      .startNotifications();
+
+
+    txCharacteristic
+      .addEventListener(
+
+        "characteristicvaluechanged",
+
+        handleBLEData
+
+      );
+
+
+
+    setConnected(
+      true
+    );
+
+
+    log(
+      "BROCK-FIELD-TESTER connected."
+    );
+
+  }
+
+  catch (
+    error
+  ) {
+
+    setConnected(
+      false
+    );
+
+
+    log(
+      "ERROR: " +
+      error.message
+    );
+  }
+}
+
+
+
+/*
+============================================================
+DISCONNECT
+============================================================
+*/
+
+function disconnectTester() {
+
+  if (
+    bluetoothDevice &&
+    bluetoothDevice.gatt &&
+    bluetoothDevice.gatt.connected
+  ) {
+
+    bluetoothDevice
+      .gatt
+      .disconnect();
+
+  }
+
+  else {
+
+    handleDisconnect();
+  }
+}
+
+
+
+/*
+============================================================
+DISCONNECT EVENT
+============================================================
+*/
+
+function handleDisconnect() {
+
+  setConnected(
+    false
+  );
+
+
+  log(
+    "Tester disconnected."
+  );
+
+
+  rawData.textContent =
+    "Waiting for tester...";
+}
+
+
+
+/*
+============================================================
+BUTTONS
+============================================================
+*/
+
+connectButton
+  .addEventListener(
+
+    "click",
+
+    connectTester
+
+  );
+
+
+disconnectButton
+  .addEventListener(
+
+    "click",
+
+    disconnectTester
+
+  );
+
+
+
+setConnected(
+  false
+);
+
+</script>
+
+</body>
+</html>
